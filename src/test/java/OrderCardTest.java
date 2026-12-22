@@ -33,4 +33,30 @@ public class OrderCardTest {
             driver.quit();
         }
     }
+
+    @Test
+    void shouldShowErrorForInvalidName() {
+        WebDriverManager.chromedriver().setup();
+
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("http://localhost:9999");
+
+            driver.findElement(By.cssSelector("input[name='name']")).sendKeys("Ivan Petrov");
+            driver.findElement(By.cssSelector("input[name='phone']")).sendKeys("+79999999999");
+            driver.findElement(By.cssSelector("[data-test-id='agreement']")).click();
+            driver.findElement(By.cssSelector("button[role='button']")).click();
+
+            String error = driver.findElement(By.cssSelector("[data-test-id='name'] .input__sub")).getText();
+            assertTrue(error.contains("Допустимы только русские буквы"),
+                    "Должна появиться ошибка валидации имени");
+        } finally {
+            driver.quit();
+        }
+    }
 }
